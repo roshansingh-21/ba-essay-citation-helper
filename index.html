@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA Essay &amp; Citation Helper</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>BA Essay &amp; Citation Helper</h1>
+        <p class="subtitle">Offline-ready essay workspace, MLA/APA citation builder, and semester notes.</p>
+      </div>
+      <button id="theme-toggle" class="btn btn-ghost" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Workspace sections">
+    <div class="container tabs-inner">
+      <button class="tab-btn active" data-tab="essay" type="button">Essay Workspace</button>
+      <button class="tab-btn" data-tab="citations" type="button">Citation Builder</button>
+      <button class="tab-btn" data-tab="notes" type="button">Semester Notes</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <section id="tab-essay" class="tab-panel active">
+      <div class="panel-header">
+        <div class="essay-meta">
+          <input id="essay-title" type="text" placeholder="Essay Title (e.g., Themes of Alienation in Modernist Poetry)" />
+          <select id="essay-subject" aria-label="Subject">
+            <option value="English Literature">English Literature</option>
+            <option value="History">History</option>
+            <option value="Political Science">Political Science</option>
+            <option value="Sociology">Sociology</option>
+            <option value="Philosophy">Philosophy</option>
+            <option value="Economics">Economics</option>
+            <option value="General">General</option>
+          </select>
+          <div class="target-group">
+            <label for="word-target">Target:</label>
+            <input id="word-target" type="number" min="50" step="50" value="1000" />
+            <span>words</span>
+          </div>
+        </div>
+        <div class="action-row">
+          <button id="export-md" class="btn btn-secondary" type="button">Export .md</button>
+          <button id="export-txt" class="btn btn-secondary" type="button">Export .txt</button>
+          <button id="clear-essay" class="btn btn-danger-outline" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" aria-live="polite">
+        <div class="stat-card"><span class="stat-label">Words</span><strong id="stat-words">0</strong></div>
+        <div class="stat-card"><span class="stat-label">Characters</span><strong id="stat-chars">0</strong></div>
+        <div class="stat-card"><span class="stat-label">Sentences</span><strong id="stat-sentences">0</strong></div>
+        <div class="stat-card"><span class="stat-label">Paragraphs</span><strong id="stat-paragraphs">0</strong></div>
+        <div class="stat-card"><span class="stat-label">Read Time</span><strong id="stat-readtime">0 min</strong></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progress-label">0% of 1,000-word target</span>
+          <span id="autosave-status" class="muted">Saved locally</span>
+        </div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill" style="width: 0%"></div></div>
+      </div>
+
+      <textarea id="essay-body" rows="16" placeholder="Start drafting your essay here... Everything auto-saves in your browser."></textarea>
+    </section>
+
+    <section id="tab-citations" class="tab-panel">
+      <div class="two-col">
+        <form id="citation-form" class="card">
+          <h2>Generate Citation</h2>
+          <div class="form-row">
+            <label for="source-type">Source Type</label>
+            <select id="source-type">
+              <option value="book">Book</option>
+              <option value="journal">Journal Article</option>
+              <option value="website">Website / Online Article</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div><label for="author-first">Author First Name</label><input id="author-first" type="text" placeholder="e.g., Rabindranath" required /></div>
+            <div><label for="author-last">Author Last Name</label><input id="author-last" type="text" placeholder="e.g., Tagore" required /></div>
+          </div>
+          <div class="form-row"><label for="source-title">Title</label><input id="source-title" type="text" placeholder="e.g., Gitanjali" required /></div>
+          <div class="form-row"><label for="container-title" id="container-label">Publisher</label><input id="container-title" type="text" placeholder="e.g., Macmillan" required /></div>
+          <div class="form-row-2">
+            <div><label for="pub-year">Year</label><input id="pub-year" type="text" placeholder="e.g., 1912" required /></div>
+            <div><label for="extra-info" id="extra-label">Edition / Pages (optional)</label><input id="extra-info" type="text" placeholder="e.g., pp. 42-58" /></div>
+          </div>
+          <div class="form-row hidden" id="url-row"><label for="source-url">URL</label><input id="source-url" type="url" placeholder="https://example.org/article" /></div>
+          <button class="btn btn-primary" type="submit">Generate MLA &amp; APA</button>
+        </form>
+
+        <div class="citation-output-col">
+          <div class="card">
+            <h2>Formatted Citations</h2>
+            <div class="citation-result">
+              <div class="citation-result-head"><span class="badge">MLA 9th Edition</span><button class="btn btn-ghost btn-sm" id="copy-mla" type="button" disabled>Copy</button></div>
+              <p id="mla-output" class="citation-text muted">Fill out the form to generate an MLA citation.</p>
+            </div>
+            <div class="citation-result">
+              <div class="citation-result-head"><span class="badge">APA 7th Edition</span><button class="btn btn-ghost btn-sm" id="copy-apa" type="button" disabled>Copy</button></div>
+              <p id="apa-output" class="citation-text muted">Fill out the form to generate an APA citation.</p>
+            </div>
+            <button id="save-citation" class="btn btn-secondary" type="button" disabled>Save to Bibliography List</button>
+          </div>
+
+          <div class="card">
+            <div class="bib-header"><h2>Saved Bibliography (<span id="bib-count">0</span>)</h2><button id="export-bib" class="btn btn-ghost btn-sm" type="button">Export .txt</button></div>
+            <ul id="bib-list" class="bib-list"><li class="muted">No saved citations yet.</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="tab-panel">
+      <div class="two-col">
+        <form id="note-form" class="card">
+          <h2>Add Study Note</h2>
+          <div class="form-row"><label for="note-title">Topic / Heading</label><input id="note-title" type="text" placeholder="e.g., Romanticism Key Themes" required /></div>
+          <div class="form-row-2">
+            <div><label for="note-subject">Subject</label><input id="note-subject" type="text" placeholder="e.g., English Minor" required /></div>
+            <div><label for="note-tags">Tags (comma separated)</label><input id="note-tags" type="text" placeholder="e.g., sem-3, poetry" /></div>
+          </div>
+          <div class="form-row"><label for="note-content">Notes / Key Quotes</label><textarea id="note-content" rows="6" placeholder="Write key points, exam questions, or quotes..." required></textarea></div>
+          <button class="btn btn-primary" type="submit">Save Note</button>
+        </form>
+
+        <div>
+          <div class="notes-toolbar">
+            <input id="note-search" type="search" placeholder="Search notes by title, subject, or tag..." />
+            <button id="export-notes" class="btn btn-secondary" type="button">Export Notes (.md)</button>
+          </div>
+          <div id="notes-list" class="notes-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>BA Essay &amp; Citation Helper &middot; Vanilla HTML, CSS &amp; JavaScript &middot; MIT License</p></div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
